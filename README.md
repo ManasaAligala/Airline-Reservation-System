@@ -222,6 +222,34 @@ Create the required MySQL databases and configure the database connection detail
 Update database username, password, and other environment-specific settings before starting the backend services.
 
 
+6\. ## Application Screenshots
+
+### 1. Architecture
+<!-- system architecture  -->
+
+### 2. Home Page
+![Home Page](screenshots/01-homepage.png)
+
+### 3. Flight Search
+![Flight Search](screenshots/02-flight-search.png)
+
+### 4. Payment
+![Payment Details](screenshots/03-payment-details.png)
+
+![Payment Contact Details](screenshots/04-payment-contact-details.png)
+
+### 5. Razorpay Payment Gateway
+![Razorpay Demo Payment Page](screenshots/05-payment-gateway-demo.png)
+
+### 6. Transaction
+![Successful Payment Transaction](screenshots/06-payment-processing-success.png)
+
+### 7. Receipt Download
+![Payment Receipt](screenshots/07-payment-success-receipt.png)
+
+![Receipt Print Preview](screenshots/08-payment-receipt-print-preview.png)
+
+
 🧪 Testing
 
 Postman is used to test and verify backend REST API endpoints.

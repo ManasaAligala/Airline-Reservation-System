@@ -325,11 +325,7 @@ public class PaymentService {
                     + "Thank you for choosing our Airline Reservation System.\n\n"
                     + "Have a safe journey!";
 
-         //  byte[] receiptPdf = receiptPdfService.generateReceipt(payment);
-
-          String filename = "Booking_Receipt_"
- + booking.getBookingId() + ".pdf";
-
+            emailService.sendEmail(email, subject, message);
 
         }
 
