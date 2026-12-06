@@ -22,3 +22,7 @@ oracleJdk-25/
 
 # Local Spring configuration
 application-local.properties
+.env
+.env.*
+!.env.example
+application-local.properties
