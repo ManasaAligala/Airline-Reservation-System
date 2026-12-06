@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -36,12 +35,10 @@ function PassengerDetails() {
             return;
         }
 
-        // The backend needs the database seat ID, not just its label (3C).
         if (!seatId) {
             alert(
                 `You selected seat ${seatNumber}, but its database ID ` +
-                "has not been passed to this page yet. We need to connect " +
-                "seat selection with the database before saving the booking."
+                "has not been passed to this page yet."
             );
             return;
         }
@@ -49,30 +46,57 @@ function PassengerDetails() {
         setLoading(true);
 
         try {
+            // STEP 1: Save passenger details without seat information
             const passengerResponse = await axios.post(
                 "http://localhost:8080/api/passengers",
                 {
                     ...passenger,
-                    age: Number(passenger.age),
-                    seat: { id: seatId }
+                    age: Number(passenger.age)
                 }
             );
 
-            const passengerId = passengerResponse.data.id;
+           // const passengerId = passengerResponse.data.id;
 
-            // Read the logged-in user ID from the saved login response.
-            // The exact storage key must match your Login.jsx implementation.
+            // STEP 1: Check the response received from backend
+console.log("Complete Passenger Response:", passengerResponse);
+
+// STEP 2: Check saved passenger details
+console.log("Passenger Data:", passengerResponse.data);
+
+// STEP 3: Check generated passenger ID
+console.log("Generated Passenger ID:", passengerResponse.data.id);
+
+// STEP 4: Store generated ID
+const passengerId = passengerResponse.data.id;
+
+// STEP 5: Validate passenger ID
+if (!passengerId) {
+    throw new Error("Passenger ID was not received from backend");
+}
+
+            // STEP 2: Get logged-in user information
             const savedUser = localStorage.getItem("user");
             const user = savedUser ? JSON.parse(savedUser) : null;
 
             if (!user?.id) {
                 alert(
-                    "Passenger saved, but the logged-in user ID was not " +
-                    "found. Please check your Login.jsx storage code."
+                    "Passenger saved, but the logged-in user ID was not found. " +
+                    "Please check your Login.jsx storage code."
                 );
                 return;
             }
 
+
+        console.log("Sending Booking Data:", {
+            user: { id: user.id },
+            flight: { id: Number(flightId) },
+            passenger: { id: passengerId },
+            seat: { id: Number(seatId) },
+            bookingDate: new Date().toISOString().slice(0, 19),
+            status: "PENDING"
+        });
+
+            // STEP 3: Create booking with passenger, flight and seat
             const bookingResponse = await axios.post(
                 "http://localhost:8080/api/bookings",
                 {
@@ -85,14 +109,25 @@ function PassengerDetails() {
                 }
             );
 
-            alert(
-                "Booking created successfully! Booking ID: " +
-                bookingResponse.data.bookingId
-            );
-
             console.log("Booking created:", bookingResponse.data);
+
+            // STEP 4: Navigate to Payment page
+            navigate("/payment", {
+                state: {
+                    bookingId: bookingResponse.data.bookingId,
+                    flightId: flightId,
+                    flight: flight,
+                    seatNumber: seatNumber,
+                    seatId: seatId,
+                    passenger: passenger
+                }
+            });
+
         } catch (error) {
-            console.error("Booking error:", error.response?.data || error);
+            console.error(
+                "Booking error:",
+                error.response?.data || error
+            );
 
             alert(
                 error.response?.data?.message ||
@@ -108,6 +143,7 @@ function PassengerDetails() {
             <div style={styles.page}>
                 <div style={styles.container}>
                     <h2>Please select a flight and seat first.</h2>
+
                     <button
                         style={styles.button}
                         onClick={() => navigate("/flights/search")}

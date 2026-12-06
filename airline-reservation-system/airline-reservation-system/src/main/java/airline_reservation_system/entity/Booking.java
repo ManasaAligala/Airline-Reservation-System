@@ -97,6 +97,16 @@ public class Booking {
         return bookingDate;
     }
 
+    private Double fare;
+
+    public Double getFare() {
+       return fare;
+    }
+
+    public void setFare(Double fare) {
+        this.fare = fare;
+    }
+
     public void setBookingDate(LocalDateTime bookingDate) {
         this.bookingDate = bookingDate;
     }

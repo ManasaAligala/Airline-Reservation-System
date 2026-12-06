@@ -20,6 +20,7 @@ public class FlightScheduleClient {
                 .build();
     }
 
+    // Search flights from Schedule Server
     public List<FlightSearchResponse> searchFlights(
             String sourceCity,
             String destinationCity,
@@ -43,5 +44,14 @@ public class FlightScheduleClient {
         }
 
         return flights;
+    }
+
+    // Retrieve one selected flight by Schedule Server ID
+    public FlightSearchResponse getFlightById(Long scheduleFlightId) {
+
+        return restClient.get()
+                .uri("/api/flights/{id}", scheduleFlightId)
+                .retrieve()
+                .body(FlightSearchResponse.class);
     }
 }

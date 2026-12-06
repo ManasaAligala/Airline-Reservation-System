@@ -1,0 +1,255 @@
+
+.customer-dashboard {
+    min-height: 100vh;
+    background: #f5f7fa;
+    font-family: Arial, sans-serif;
+    color: #18334f;
+}
+
+.customer-navbar {
+    min-height: 75px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 7%;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+}
+
+.customer-logo {
+    font-size: 21px;
+    font-weight: bold;
+    color: #1769aa;
+    text-decoration: none;
+}
+
+.customer-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.customer-nav-links > a {
+    text-decoration: none;
+    color: #263b53;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.profile-container {
+    position: relative;
+}
+
+.profile-icon,
+.profile-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #1769aa;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.profile-icon {
+    border: none;
+    cursor: pointer;
+}
+
+.profile-dropdown {
+    position: absolute;
+    right: 0;
+    top: 55px;
+    width: 260px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+    padding: 15px;
+    z-index: 20;
+}
+
+.profile-user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    overflow-wrap: anywhere;
+}
+
+.profile-user-info p {
+    color: #777;
+    font-size: 12px;
+}
+
+.profile-dropdown hr {
+    border: none;
+    border-top: 1px solid #eee;
+    margin: 13px 0;
+}
+
+.profile-dropdown > a {
+    display: block;
+    text-decoration: none;
+    color: #263b53;
+    padding: 11px 5px;
+    font-size: 14px;
+}
+
+.profile-dropdown > a:hover {
+    background: #f0f4f8;
+}
+
+.logout-button {
+    width: 100%;
+    text-align: left;
+    padding: 10px 5px;
+    border: none;
+    background: none;
+    color: #d93025;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.customer-hero {
+    min-height: 390px;
+    background:
+        linear-gradient(90deg, rgba(8,29,53,0.78), rgba(8,29,53,0.15)),
+        url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1800");
+    background-position: center;
+    background-size: cover;
+    display: flex;
+    align-items: center;
+    padding: 50px 8%;
+}
+
+.customer-hero-content {
+    color: white;
+    max-width: 600px;
+}
+
+.customer-hero-label {
+    letter-spacing: 3px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.customer-hero-content h1 {
+    font-size: 45px;
+    margin: 15px 0;
+}
+
+.customer-hero-content p {
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.customer-primary-button {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 13px 24px;
+    background: #1769aa;
+    color: white;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.customer-content {
+    padding: 45px 7%;
+}
+
+.customer-section-heading h2 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.customer-section-heading p {
+    color: #778397;
+    margin-bottom: 28px;
+}
+
+.customer-card-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.customer-card {
+    background: white;
+    border-radius: 10px;
+    padding: 25px;
+    text-decoration: none;
+    color: #18334f;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+    transition: 0.2s;
+}
+
+.customer-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.10);
+}
+
+.customer-card-icon {
+    font-size: 30px;
+}
+
+.customer-card h3 {
+    margin-top: 18px;
+    font-size: 18px;
+}
+
+.customer-card p {
+    color: #778397;
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 42px;
+}
+
+.customer-card-link {
+    color: #1769aa;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.customer-footer {
+    background: #102b46;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+.customer-footer p {
+    color: #c6d3df;
+    font-size: 12px;
+}
+
+@media (max-width: 900px) {
+    .customer-card-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .customer-navbar {
+        padding: 15px;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .customer-nav-links {
+        width: 100%;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .customer-hero-content h1 {
+        font-size: 32px;
+    }
+
+    .customer-card-grid {
+        grid-template-columns: 1fr;
+    }
+}

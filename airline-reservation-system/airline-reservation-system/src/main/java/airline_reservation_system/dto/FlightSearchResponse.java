@@ -1,11 +1,21 @@
 
 package airline_reservation_system.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class FlightSearchResponse {
 
+    // Flight Schedule Server ID
     private Long id;
+
+    // Main Airline Database Flight ID
+    private Long bookingFlightId;
+
     private String airline;
+
+    @JsonProperty("flight")
     private String flightNumber;
+
     private String sourceCity;
     private String destinationCity;
     private String departureTime;
@@ -26,6 +36,14 @@ public class FlightSearchResponse {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Long getBookingFlightId() {
+        return bookingFlightId;
+    }
+
+    public void setBookingFlightId(Long bookingFlightId) {
+        this.bookingFlightId = bookingFlightId;
     }
 
     public String getAirline() {

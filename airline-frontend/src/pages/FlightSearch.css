@@ -1,0 +1,657 @@
+
+/* =====================================
+   GLOBAL STYLES
+===================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+}
+
+.flight-page {
+    min-height: 100vh;
+    background: #f4f7fc;
+    color: #17243a;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+.flight-header {
+    min-height: 72px;
+    padding: 0 7%;
+    background: #101f3c;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.flight-brand {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.flight-brand span {
+    color: #55b8ff;
+}
+
+.flight-header-text {
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: #d5e4f5;
+}
+
+/* =====================================
+   HERO SECTION
+===================================== */
+
+.flight-hero {
+    min-height: 250px;
+    background: linear-gradient(120deg, #102344, #174b83);
+    color: white;
+    display: flex;
+    align-items: center;
+    padding: 45px 8%;
+}
+
+.flight-hero-content {
+    max-width: 650px;
+}
+
+.flight-tagline {
+    color: #73c8ff;
+    font-size: 12px;
+    letter-spacing: 3px;
+    font-weight: bold;
+}
+
+.flight-hero h1 {
+    font-size: 38px;
+    margin: 12px 0;
+}
+
+.flight-hero-content > p:last-child {
+    color: #d5e5f7;
+    line-height: 1.7;
+    font-size: 15px;
+}
+
+/* =====================================
+   MAIN CONTENT
+===================================== */
+
+.flight-main {
+    width: 88%;
+    max-width: 1250px;
+    margin: -35px auto 50px;
+    position: relative;
+}
+
+/* =====================================
+   SEARCH PANEL
+===================================== */
+
+.flight-search-panel {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 8px 30px rgba(16, 35, 68, 0.10);
+}
+
+.search-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.search-heading h2 {
+    margin: 0 0 7px;
+    color: #102344;
+}
+
+.search-heading p {
+    color: #718096;
+    margin: 0;
+    font-size: 14px;
+}
+
+.one-way-label {
+    background: #eaf3ff;
+    color: #1761a5;
+    padding: 9px 15px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.flight-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.flight-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.flight-field label {
+    font-size: 12px;
+    font-weight: bold;
+    color: #4a5b75;
+    letter-spacing: 1px;
+}
+
+.flight-field select,
+.flight-field input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d8e1ed;
+    border-radius: 8px;
+    background: white;
+    color: #17243a;
+    font-size: 14px;
+    outline: none;
+}
+
+.flight-field select:focus,
+.flight-field input:focus {
+    border-color: #267bc0;
+    box-shadow: 0 0 0 3px rgba(38, 123, 192, 0.10);
+}
+
+.flight-search-button {
+    margin-top: 23px;
+    padding: 14px 25px;
+    border: none;
+    border-radius: 8px;
+    background: #1768aa;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.flight-search-button:hover {
+    background: #104d82;
+}
+
+.flight-search-button:disabled {
+    background: #8aa8c2;
+    cursor: not-allowed;
+}
+
+.flight-error {
+    color: #c62828;
+    background: #fff0f0;
+    padding: 12px;
+    border-radius: 7px;
+    margin-top: 18px;
+}
+
+/* =====================================
+   AVAILABLE CITIES
+===================================== */
+
+.available-cities {
+    margin: 35px 0;
+}
+
+.available-cities h2 {
+    color: #102344;
+    margin-bottom: 8px;
+}
+
+.available-cities p {
+    color: #718096;
+    font-size: 14px;
+}
+
+.city-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.city-chip {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 11px 17px;
+    border: 1px solid #d6e3f1;
+    border-radius: 25px;
+    background: white;
+    color: #17395f;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.city-chip:hover {
+    background: #eaf4ff;
+    border-color: #1768aa;
+}
+
+.city-chip small {
+    color: #718096;
+    font-size: 11px;
+}
+
+/* =====================================
+   LOADING
+===================================== */
+
+.flight-loading {
+    text-align: center;
+    padding: 25px;
+    color: #1768aa;
+    font-weight: bold;
+}
+
+/* =====================================
+   FLIGHT RESULTS
+===================================== */
+
+.flight-results {
+    margin-top: 40px;
+}
+
+.flight-results h2 {
+    color: #102344;
+    margin-bottom: 8px;
+}
+
+.results-subtitle {
+    color: #718096;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+/* =====================================
+   FILTER PANEL
+===================================== */
+
+.flight-filter-panel {
+    background: white;
+    border: 1px solid #dce6f1;
+    border-radius: 13px;
+    padding: 23px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(16, 35, 68, 0.04);
+}
+
+.flight-filter-panel h3 {
+    margin: 0 0 8px;
+    color: #102344;
+    font-size: 19px;
+}
+
+.flight-filter-panel > p {
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.flight-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.flight-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.flight-filter-field label {
+    color: #4a5b75;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.flight-filter-field select,
+.sort-control select {
+    width: 100%;
+    padding: 12px;
+    background: #f8faff;
+    border: 1px solid #d8e1ed;
+    border-radius: 8px;
+    color: #17243a;
+    outline: none;
+}
+
+.flight-filter-field select:focus,
+.sort-control select:focus {
+    border-color: #1768aa;
+}
+
+.filter-count {
+    color: #1768aa !important;
+    font-weight: bold;
+    margin-top: 18px;
+    margin-bottom: 0;
+}
+
+/* =====================================
+   SORT CONTROL
+===================================== */
+
+.sort-control {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 300px;
+    margin-top: 20px;
+}
+
+.sort-control label {
+    font-size: 12px;
+    font-weight: bold;
+    color: #4a5b75;
+}
+
+/* =====================================
+   EMPTY RESULTS
+===================================== */
+
+.filtered-empty {
+    background: white;
+    border: 1px solid #dce6f1;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+    color: #718096;
+}
+
+/* =====================================
+   FLIGHT CARD
+===================================== */
+
+.flight-result-card {
+    background: white;
+    border: 1px solid #e0e8f1;
+    border-radius: 13px;
+    padding: 23px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 15px rgba(16, 35, 68, 0.05);
+    transition: 0.2s;
+}
+
+.flight-result-card:hover {
+    border-color: #9ac5eb;
+    box-shadow: 0 7px 22px rgba(16, 35, 68, 0.09);
+}
+
+.result-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.result-airline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.result-airline h3 {
+    color: #102344;
+    margin: 0;
+    font-size: 18px;
+}
+
+.result-airline span {
+    color: #718096;
+    font-size: 13px;
+}
+
+.flight-price {
+    color: #1265a5;
+    font-size: 23px;
+    white-space: nowrap;
+}
+
+/* =====================================
+   DEPARTURE AND ARRIVAL TIMELINE
+===================================== */
+
+.result-timeline {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    align-items: center;
+    gap: 15px;
+    padding: 25px 0;
+    margin-top: 20px;
+    border-top: 1px solid #edf1f6;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.time-location {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.time-location strong {
+    font-size: 23px;
+    color: #102344;
+}
+
+.time-location span {
+    font-size: 14px;
+    font-weight: bold;
+    color: #365b80;
+}
+
+.time-location small,
+.timeline-middle small {
+    color: #8996a8;
+    font-size: 12px;
+}
+
+.arrival-location {
+    text-align: right;
+}
+
+.timeline-middle {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    color: #718096;
+    font-size: 12px;
+}
+
+.timeline-line {
+    position: relative;
+    border-top: 2px dashed #9bbbd8;
+    height: 2px;
+}
+
+.timeline-line span {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    padding: 0 7px;
+    color: #1768aa;
+    font-size: 20px;
+}
+
+/* =====================================
+   FLIGHT CATEGORY BADGES
+===================================== */
+
+.flight-category-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 18px 0 13px;
+}
+
+.flight-category-badge {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 20px;
+    background: #eaf3ff;
+    color: #1761a5;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.result-date {
+    margin: 8px 0 0;
+    color: #8996a8;
+    font-size: 12px;
+}
+
+/* =====================================
+   SHOW MORE BUTTON
+===================================== */
+
+.show-more-button {
+    display: block;
+    margin: 25px auto;
+    padding: 13px 30px;
+    border: none;
+    border-radius: 8px;
+    background: #1768aa;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.show-more-button:hover {
+    background: #104d82;
+}
+
+/* =====================================
+   FOOTER
+===================================== */
+
+.flight-footer {
+    background: #101f3c;
+    color: #d5e4f5;
+    text-align: center;
+    padding: 23px;
+    font-size: 13px;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 768px) {
+    .flight-header {
+        padding: 0 5%;
+    }
+
+    .flight-main {
+        width: 92%;
+    }
+
+    .flight-hero {
+        padding: 40px 6%;
+    }
+
+    .flight-hero h1 {
+        font-size: 29px;
+    }
+
+    .flight-form-grid,
+    .flight-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .flight-search-panel {
+        padding: 22px;
+    }
+
+    .result-timeline {
+        gap: 8px;
+    }
+}
+
+@media (max-width: 480px) {
+    .flight-header-text {
+        font-size: 10px;
+    }
+
+    .flight-brand {
+        font-size: 20px;
+    }
+
+    .search-heading {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .one-way-label {
+        font-size: 9px;
+    }
+
+    .result-timeline {
+        grid-template-columns: 1fr 0.8fr 1fr;
+        gap: 6px;
+    }
+
+    .time-location strong {
+        font-size: 17px;
+    }
+
+    .time-location span {
+        font-size: 12px;
+    }
+
+    .timeline-middle {
+        font-size: 10px;
+    }
+
+    .flight-price {
+        font-size: 19px;
+    }
+
+    .result-airline {
+        flex-wrap: wrap;
+    }
+
+    .sort-control {
+        max-width: 100%;
+    }
+}
+.select-flight-button {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    padding: 13px 20px;
+    background: #1768aa;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.select-flight-button:hover {
+    background: #104d82;
+    transform: translateY(-2px);
+}

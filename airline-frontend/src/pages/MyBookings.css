@@ -1,0 +1,605 @@
+* {
+    box-sizing: border-box;
+}
+
+.bookings-layout {
+    display: flex;
+    min-height: 100vh;
+    background: #f8fafc;
+    color: #172033;
+    font-family: Inter, Arial, sans-serif;
+}
+
+/* SIDEBAR */
+
+.bookings-sidebar {
+    width: 245px;
+    min-width: 245px;
+    min-height: 100vh;
+    padding: 28px 18px;
+    background: #102448;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+}
+
+.airline-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px 38px;
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    background: #ffffff;
+    color: #102448;
+    border-radius: 12px;
+    font-size: 22px;
+}
+
+.airline-brand h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.airline-brand span {
+    color: #b8c6dc;
+    font-size: 12px;
+}
+
+.sidebar-label {
+    margin: 0 10px 14px;
+    color: #91a4c1;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.sidebar-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 14px;
+    border-radius: 9px;
+    color: #d1dbea;
+    text-decoration: none;
+    font-size: 14px;
+    transition: 0.2s ease;
+}
+
+.sidebar-link span {
+    width: 20px;
+    font-size: 17px;
+    text-align: center;
+}
+
+.sidebar-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.sidebar-link.active {
+    background: #ffffff;
+    color: #102448;
+    font-weight: 700;
+}
+
+.sidebar-bottom {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    padding: 16px 8px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.sidebar-help-icon {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #91a4c1;
+    border-radius: 50%;
+}
+
+.sidebar-bottom strong,
+.sidebar-bottom span {
+    display: block;
+    font-size: 12px;
+}
+
+.sidebar-bottom span {
+    margin-top: 4px;
+    color: #b8c6dc;
+}
+
+/* MAIN CONTENT */
+
+.bookings-main {
+    flex: 1;
+    min-width: 0;
+    padding: 36px 40px;
+}
+
+.bookings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.bookings-header h1 {
+    margin: 0 0 8px;
+    color: #172b4d;
+    font-size: 30px;
+    font-weight: 750;
+}
+
+.bookings-header p {
+    margin: 0;
+    color: #778397;
+    font-size: 14px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.booking-search {
+    width: 230px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    border: 1px solid #dce3ec;
+    border-radius: 9px;
+    background: #ffffff;
+}
+
+.search-icon {
+    color: #8491a5;
+    font-size: 23px;
+}
+
+.booking-search input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    color: #172033;
+    font-size: 13px;
+    background: transparent;
+}
+
+.filter-icon-button {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+    font-size: 20px;
+}
+
+.new-booking-button {
+    height: 43px;
+    padding: 0 17px;
+    border: none;
+    border-radius: 9px;
+    background: #102448;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.new-booking-button:hover,
+.view-details-button:hover {
+    background: #1c3b6d;
+}
+
+/* FILTER TABS */
+
+.booking-tabs {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 30px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e5eaf1;
+}
+
+.booking-tab {
+    padding: 10px 17px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #718096;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.booking-tab:hover {
+    background: #eaf0f8;
+}
+
+.booking-tab.selected {
+    background: #102448;
+    color: #ffffff;
+}
+
+/* RESULTS HEADING */
+
+.booking-results-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.booking-results-heading h2 {
+    margin: 0;
+    color: #1b2d4b;
+    font-size: 18px;
+}
+
+.booking-results-heading span {
+    color: #8491a5;
+    font-size: 13px;
+}
+
+/* BOOKING GRID */
+
+.booking-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.booking-card {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #e5eaf1;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 3px 12px rgba(25, 45, 75, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.booking-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(25, 45, 75, 0.09);
+}
+
+/* CARD HEADER */
+
+.booking-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.flight-number-label {
+    color: #98a3b3;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.booking-card-header h3 {
+    margin: 5px 0 3px;
+    color: #172b4d;
+    font-size: 19px;
+}
+
+.airline-name {
+    color: #7d899b;
+    font-size: 12px;
+}
+
+.flight-status {
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-on-time {
+    background: #e8f8ef;
+    color: #16834a;
+}
+
+.status-delayed {
+    background: #fff3df;
+    color: #c47712;
+}
+
+.status-cancelled {
+    background: #ffebeb;
+    color: #d33b3b;
+}
+
+.status-scheduled {
+    background: #edf1f6;
+    color: #64748b;
+}
+
+/* ROUTE */
+
+.booking-route {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 25px 0 22px;
+}
+
+.route-location {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 65px;
+}
+
+.route-location strong {
+    color: #172b4d;
+    font-size: 25px;
+}
+
+.route-location span {
+    color: #8491a5;
+    font-size: 11px;
+}
+
+.route-location.destination {
+    text-align: right;
+}
+
+.route-middle {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: #284a7d;
+    font-size: 17px;
+}
+
+.route-line {
+    flex: 1;
+    border-top: 1px dashed #aab7c9;
+}
+
+/* DETAILS */
+
+.booking-divider {
+    height: 1px;
+    background: #edf0f4;
+}
+
+.booking-details {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px 0;
+}
+
+.booking-detail-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+}
+
+.booking-detail-row > span {
+    color: #8491a5;
+}
+
+.booking-detail-row strong {
+    color: #34445d;
+    font-weight: 650;
+    text-align: right;
+}
+
+.passenger-row {
+    padding-top: 12px;
+    border-top: 1px dashed #e6eaf0;
+}
+
+/* ACTION BUTTONS */
+
+.booking-card-actions {
+    display: flex;
+    gap: 10px;
+    padding-top: 18px;
+}
+
+.booking-card-actions button {
+    flex: 1;
+    min-width: 0;
+    min-height: 39px;
+    padding: 8px 6px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.view-details-button {
+    border: 1px solid #102448;
+    background: #102448;
+    color: #ffffff;
+}
+
+.download-ticket-button {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #263b5d;
+}
+
+.download-ticket-button:hover:not(:disabled) {
+    background: #f1f5f9;
+}
+
+.download-ticket-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.booking-reference {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid #edf0f4;
+    color: #98a3b3;
+    font-size: 10px;
+}
+
+.booking-reference span {
+    font-weight: 700;
+}
+
+/* EMPTY STATE */
+
+.no-bookings {
+    padding: 65px 20px;
+    border: 1px dashed #d5deea;
+    border-radius: 14px;
+    background: #ffffff;
+    text-align: center;
+}
+
+.no-bookings div {
+    color: #8499b7;
+    font-size: 35px;
+}
+
+.no-bookings h3 {
+    margin: 12px 0 6px;
+    color: #263b5d;
+}
+
+.no-bookings p {
+    color: #8491a5;
+    font-size: 13px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1200px) {
+    .booking-card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bookings-main {
+        padding: 30px 25px;
+    }
+}
+
+@media (max-width: 850px) {
+    .bookings-sidebar {
+        width: 190px;
+        min-width: 190px;
+    }
+
+    .bookings-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .header-actions {
+        width: 100%;
+    }
+
+    .booking-search {
+        flex: 1;
+    }
+}
+
+@media (max-width: 650px) {
+    .bookings-layout {
+        flex-direction: column;
+    }
+
+    .bookings-sidebar {
+        width: 100%;
+        min-width: 0;
+        min-height: auto;
+        padding: 15px;
+    }
+
+    .airline-brand {
+        padding-bottom: 15px;
+    }
+
+    .sidebar-label,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .sidebar-navigation {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .sidebar-link {
+        gap: 6px;
+        padding: 9px;
+        font-size: 12px;
+    }
+
+    .bookings-main {
+        padding: 24px 15px;
+    }
+
+    .bookings-header h1 {
+        font-size: 25px;
+    }
+
+    .header-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .booking-search {
+        width: 100%;
+        min-height: 43px;
+    }
+
+    .new-booking-button {
+        width: 100%;
+    }
+
+    .booking-tabs {
+        overflow-x: auto;
+    }
+
+    .booking-tab {
+        white-space: nowrap;
+    }
+
+    .booking-card-grid {
+        grid-template-columns: 1fr;
+    }
+}
+

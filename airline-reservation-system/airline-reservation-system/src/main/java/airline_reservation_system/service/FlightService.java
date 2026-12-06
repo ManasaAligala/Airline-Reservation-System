@@ -1,10 +1,10 @@
 
 package airline_reservation_system.service;
 
-import airline_reservation_system.entity.Flight;
-import airline_reservation_system.dto.FlightSearchResponse;
-
 import java.util.List;
+
+import airline_reservation_system.dto.FlightSearchResponse;
+import airline_reservation_system.entity.Flight;
 
 public interface FlightService {
 
@@ -23,4 +23,7 @@ public interface FlightService {
             String to,
             String date
     );
+
+    // Connect the selected Schedule Server flight
+    Flight connectScheduleFlight(Long scheduleFlightId);
 }

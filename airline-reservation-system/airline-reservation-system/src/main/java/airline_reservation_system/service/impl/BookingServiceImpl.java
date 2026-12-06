@@ -15,6 +15,10 @@ import airline_reservation_system.repository.BookingRepository;
 import airline_reservation_system.repository.SeatRepository;
 import airline_reservation_system.service.BookingService;
 import airline_reservation_system.service.EmailService;
+import airline_reservation_system.client.FlightScheduleClient;
+import airline_reservation_system.dto.FlightSearchResponse;
+import airline_reservation_system.entity.Flight;
+import airline_reservation_system.repository.FlightRepository;
 
 @Service
 public class BookingServiceImpl implements BookingService {
@@ -22,33 +26,87 @@ public class BookingServiceImpl implements BookingService {
     private final BookingRepository bookingRepository;
     private final SeatRepository seatRepository;
     private final EmailService emailService;
+    private final FlightScheduleClient flightScheduleClient;
+    private final FlightRepository flightRepository;
 
     public BookingServiceImpl(
             BookingRepository bookingRepository,
             SeatRepository seatRepository,
-            EmailService emailService) {
+            EmailService emailService,FlightScheduleClient flightScheduleClient,FlightRepository flightRepository) {
 
         this.bookingRepository = bookingRepository;
         this.seatRepository = seatRepository;
         this.emailService = emailService;
+        this.flightScheduleClient = flightScheduleClient;
+        this.flightRepository = flightRepository;
     }
 
     // Create a new booking
     @Override
     @Transactional
-    public Booking createBooking(Booking booking) {
+   
 
-        long bookingCount = bookingRepository.count();
+public Booking createBooking(Booking booking) {
 
-        String bookingId =
-                "BK" + String.format("%03d", bookingCount + 1);
+    // STEP 1: Generate booking reference
+    long bookingCount = bookingRepository.count();
 
-        booking.setBookingId(bookingId);
-        booking.setBookingDate(LocalDateTime.now());
-        booking.setStatus("PENDING");
+    String bookingId =
+            "BK" + String.format("%03d", bookingCount + 1);
 
-        return bookingRepository.save(booking);
+    booking.setBookingId(bookingId);
+    booking.setBookingDate(LocalDateTime.now());
+
+    // STEP 2: Check whether flight ID was received
+    if (booking.getFlight() == null ||
+            booking.getFlight().getId() == null) {
+
+        throw new RuntimeException("Flight ID is missing");
     }
+
+    // STEP 3: Get main database flight ID
+    Long flightId = booking.getFlight().getId();
+
+    // STEP 4: Retrieve complete flight from main MySQL database
+    Flight existingFlight = flightRepository.findById(flightId)
+            .orElseThrow(() ->
+                    new RuntimeException(
+                            "Flight not found with ID: " + flightId));
+
+    // STEP 5: Attach complete flight to booking
+    booking.setFlight(existingFlight);
+
+    // STEP 6: Get schedule server flight ID
+    Long scheduleFlightId =
+            existingFlight.getScheduleFlightId();
+
+    if (scheduleFlightId == null) {
+        throw new RuntimeException(
+                "Flight is not connected to the schedule server");
+    }
+
+    System.out.println("Main Flight ID: " + flightId);
+    System.out.println("Schedule Flight ID: " + scheduleFlightId);
+
+    // STEP 7: Retrieve fare from schedule server
+    FlightSearchResponse flightDetails =
+            flightScheduleClient.getFlightById(scheduleFlightId);
+
+    if (flightDetails == null ||
+            flightDetails.getPrice() == null ||
+            flightDetails.getPrice() <= 0) {
+
+        throw new RuntimeException("Flight fare is not available");
+    }
+
+    // STEP 8: Set fare and booking status
+    booking.setFare(flightDetails.getPrice());
+    booking.setStatus("PENDING");
+
+    // STEP 9: Save booking in main database
+    return bookingRepository.save(booking);
+}
+
 
     // Retrieve all bookings
     @Override

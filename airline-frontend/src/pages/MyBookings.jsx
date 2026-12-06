@@ -1,141 +1,428 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
+import React, { useMemo, useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import "./MyBookings.css";
 
-function MyBookings() {
-  const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+// Sample data for testing.
+// Later, replace this array with the data returned by your backend.
+const sampleBookings = [
+    {
+        id: "BK021",
+        flightNumber: "6E-2479",
+        airline: "IndiGo",
+        origin: "Delhi",
+        originCode: "DEL",
+        destination: "Hyderabad",
+        destinationCode: "HYD",
+        arrival: "08:30 PM",
+        departed: "01:30 PM",
+        terminal: "Terminal 2",
+        gate: "Gate C12",
+        passenger: "Arjun Byri",
+        flightStatus: "On Time",
+        bookingStatus: "CONFIRMED",
+        tripStatus: "Upcoming",
+    },
+    {
+        id: "BK020",
+        flightNumber: "AI-877",
+        airline: "Air India",
+        origin: "Delhi",
+        originCode: "DEL",
+        destination: "Mumbai",
+        destinationCode: "BOM",
+        arrival: "06:45 PM",
+        departed: "12:40 PM",
+        terminal: "Terminal 3",
+        gate: "Gate A08",
+        passenger: "Manasa Aligala",
+        flightStatus: "Scheduled",
+        bookingStatus: "CONFIRMED",
+        tripStatus: "Upcoming",
+    },
+    {
+        id: "BK019",
+        flightNumber: "G8-285",
+        airline: "Go First",
+        origin: "Bengaluru",
+        originCode: "BLR",
+        destination: "Delhi",
+        destinationCode: "DEL",
+        arrival: "05:20 PM",
+        departed: "12:10 PM",
+        terminal: "Terminal 1",
+        gate: "Gate B04",
+        passenger: "Arjun Byri",
+        flightStatus: "Delayed",
+        bookingStatus: "CONFIRMED",
+        tripStatus: "Upcoming",
+    },
+    {
+        id: "BK018",
+        flightNumber: "I5-787",
+        airline: "AirAsia",
+        origin: "Delhi",
+        originCode: "DEL",
+        destination: "Bengaluru",
+        destinationCode: "BLR",
+        arrival: "11:15 AM",
+        departed: "06:00 AM",
+        terminal: "Terminal 2",
+        gate: "Gate D10",
+        passenger: "Arjun Byri",
+        flightStatus: "On Time",
+        bookingStatus: "CONFIRMED",
+        tripStatus: "Completed",
+    },
+    {
+        id: "BK017",
+        flightNumber: "6E-932",
+        airline: "IndiGo",
+        origin: "Mumbai",
+        originCode: "BOM",
+        destination: "Hyderabad",
+        destinationCode: "HYD",
+        arrival: "09:30 PM",
+        departed: "04:00 PM",
+        terminal: "Terminal 1",
+        gate: "Gate C05",
+        passenger: "Manasa Aligala",
+        flightStatus: "Cancelled",
+        bookingStatus: "CANCELLED",
+        tripStatus: "Cancelled",
+    },
+];
 
-  const userId = 1;
+const filterTabs = ["All bookings", "Upcoming", "Completed", "Cancelled"];
 
-  useEffect(() => {
-    fetchBookings();
-  }, []);
+function Bookings({
+    bookings = sampleBookings,
+    onViewDetails,
+    onDownloadTicket,
+    onNewBooking,
+}) {
+    const navigate = useNavigate();
 
-  const fetchBookings = async () => {
-    try {
-      const response = await axios.get(
-        `http://localhost:8080/api/bookings/user/${userId}`
-      );
+    const [activeTab, setActiveTab] = useState("All bookings");
+    const [searchText, setSearchText] = useState("");
 
-      setBookings(response.data);
-      setLoading(false);
-    } catch (error) {
-      console.error(error);
-      setError("Unable to load bookings.");
-      setLoading(false);
-    }
-  };
+    // Filter bookings using the selected tab and search text.
+    const filteredBookings = useMemo(() => {
+        const search = searchText.trim().toLowerCase();
 
-  if (loading) {
-    return <h2>Loading bookings...</h2>;
-  }
+        return bookings.filter((booking) => {
+            const matchesTab =
+                activeTab === "All bookings" ||
+                booking.tripStatus?.toLowerCase() === activeTab.toLowerCase();
 
-  if (error) {
-    return <h2>{error}</h2>;
-  }
+            const searchableText = [
+                booking.id,
+                booking.flightNumber,
+                booking.airline,
+                booking.origin,
+                booking.originCode,
+                booking.destination,
+                booking.destinationCode,
+                booking.passenger,
+            ]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase();
 
- return (
-  <div>
-    <h1>My Bookings</h1>
+            const matchesSearch = searchableText.includes(search);
 
-    {bookings.length === 0 ? (
-      <p>No bookings found.</p>
-    ) : (
-      bookings.map((booking) => (
-        <div
-          key={booking.id}
-          style={{
-            border: "1px solid #ccc",
-            padding: "20px",
-            margin: "20px 0",
-            borderRadius: "10px",
-          }}
-        >
-          <h2>Booking ID: {booking.bookingId}</h2>
+            return matchesTab && matchesSearch;
+        });
+    }, [bookings, activeTab, searchText]);
 
-          <p>
-            <strong>Booking Date:</strong> {booking.bookingDate}
-          </p>
+    const handleViewDetails = (booking) => {
+        if (onViewDetails) {
+            onViewDetails(booking);
+        } else {
+            console.log("View booking details:", booking);
+        }
+    };
 
-          <hr />
+    const handleDownloadTicket = (booking) => {
+        if (onDownloadTicket) {
+            onDownloadTicket(booking);
+        } else {
+            console.log("Download ticket:", booking);
+            alert("Connect your ticket download function here.");
+        }
+    };
 
-          <h3>Flight Details</h3>
+    const handleNewBooking = () => {
+        if (onNewBooking) {
+            onNewBooking();
+        } else {
+            navigate("/flight-search");
+        }
+    };
 
-          <p>
-            <strong>Flight:</strong>{" "}
-            {booking.flight?.flightNumber || "N/A"}
-          </p>
+    const getStatusClass = (status) => {
+        switch (status?.toLowerCase()) {
+            case "on time":
+                return "status-on-time";
+            case "delayed":
+                return "status-delayed";
+            case "cancelled":
+                return "status-cancelled";
+            default:
+                return "status-scheduled";
+        }
+    };
 
-          <p>
-            <strong>Airline:</strong>{" "}
-            {booking.flight?.airline || "N/A"}
-          </p>
+    return (
+        <div className="bookings-layout">
+            {/* LEFT SIDEBAR */}
+            <aside className="bookings-sidebar">
+                <div className="airline-brand">
+                    <div className="brand-icon">✈</div>
+                    <div>
+                        <h2>Skyline</h2>
+                        <span>Airlines</span>
+                    </div>
+                </div>
 
-          <p>
-            <strong>Route:</strong>{" "}
-            {booking.flight?.departureAirport?.code || "N/A"}
-            {" → "}
-            {booking.flight?.arrivalAirport?.code || "N/A"}
-          </p>
+                <p className="sidebar-label">MENU</p>
 
-          <p>
-            <strong>Duration:</strong>{" "}
-            {booking.flight?.durationMinutes || "N/A"} minutes
-          </p>
+                <nav className="sidebar-navigation">
+                    <NavLink to="/dashboard" className="sidebar-link">
+                        <span>▦</span>
+                        Dashboard
+                    </NavLink>
 
-          <p>
-            <strong>Flight Status:</strong>{" "}
-            {booking.flight?.status || "N/A"}
-          </p>
+                    <NavLink
+                        to="/bookings"
+                        className={({ isActive }) =>
+                            `sidebar-link ${isActive ? "active" : ""}`
+                        }
+                    >
+                        <span>▤</span>
+                        Bookings
+                    </NavLink>
 
-          <hr />
+                    <NavLink to="/weather" className="sidebar-link">
+                        <span>☀</span>
+                        Weather
+                    </NavLink>
 
-          <h3>Passenger Details</h3>
+                    <NavLink to="/flights" className="sidebar-link">
+                        <span>✈</span>
+                        Flights
+                    </NavLink>
 
-          <p>
-            <strong>Name:</strong>{" "}
-            {booking.passenger?.firstName || ""}{" "}
-            {booking.passenger?.lastName || ""}
-          </p>
+                    <NavLink to="/profile" className="sidebar-link">
+                        <span>◉</span>
+                        Profile
+                    </NavLink>
+                </nav>
 
-          <p>
-            <strong>Email:</strong>{" "}
-            {booking.passenger?.email || "N/A"}
-          </p>
+                <div className="sidebar-bottom">
+                    <div className="sidebar-help-icon">?</div>
+                    <div>
+                        <strong>Need help?</strong>
+                        <span>Contact our support team</span>
+                    </div>
+                </div>
+            </aside>
 
-          <p>
-            <strong>Phone:</strong>{" "}
-            {booking.passenger?.phoneNumber || "N/A"}
-          </p>
+            {/* MAIN CONTENT */}
+            <main className="bookings-main">
+                <header className="bookings-header">
+                    <div>
+                        <h1>Bookings</h1>
+                        <p>
+                            View and manage all your upcoming, active, and past trips.
+                        </p>
+                    </div>
 
-          <p>
-            <strong>Age:</strong>{" "}
-            {booking.passenger?.age || "N/A"}
-          </p>
+                    <div className="header-actions">
+                        <div className="booking-search">
+                            <span className="search-icon">⌕</span>
+                            <input
+                                type="text"
+                                placeholder="Search"
+                                value={searchText}
+                                onChange={(event) =>
+                                    setSearchText(event.target.value)
+                                }
+                            />
+                            <button
+                                type="button"
+                                className="filter-icon-button"
+                                aria-label="Search bookings"
+                                onClick={() => setSearchText(searchText.trim())}
+                            >
+                                ☷
+                            </button>
+                        </div>
 
-          <hr />
+                        <button
+                            type="button"
+                            className="new-booking-button"
+                            onClick={handleNewBooking}
+                        >
+                            + New Booking
+                        </button>
+                    </div>
+                </header>
 
-          <h3>Seat Details</h3>
+                {/* STATUS FILTER TABS */}
+                <div className="booking-tabs">
+                    {filterTabs.map((tab) => (
+                        <button
+                            type="button"
+                            key={tab}
+                            className={`booking-tab ${
+                                activeTab === tab ? "selected" : ""
+                            }`}
+                            onClick={() => setActiveTab(tab)}
+                        >
+                            {tab}
+                        </button>
+                    ))}
+                </div>
 
-          <p>
-            <strong>Seat Number:</strong>{" "}
-            {booking.seat?.seatNumber || "N/A"}
-          </p>
+                {/* BOOKING COUNT */}
+                <div className="booking-results-heading">
+                    <h2>Your trips</h2>
+                    <span>
+                        {filteredBookings.length} booking
+                        {filteredBookings.length !== 1 ? "s" : ""}
+                    </span>
+                </div>
 
-          <p>
-            <strong>Seat Class:</strong>{" "}
-            {booking.seat?.seatClass || "N/A"}
-          </p>
+                {/* BOOKING CARDS */}
+                {filteredBookings.length > 0 ? (
+                    <div className="booking-card-grid">
+                        {filteredBookings.map((booking) => (
+                            <article className="booking-card" key={booking.id}>
+                                {/* CARD HEADER */}
+                                <div className="booking-card-header">
+                                    <div>
+                                        <span className="flight-number-label">
+                                            FLIGHT NUMBER
+                                        </span>
+                                        <h3>{booking.flightNumber}</h3>
+                                        <span className="airline-name">
+                                            {booking.airline}
+                                        </span>
+                                    </div>
 
-          <p>
-            <strong>Booking Status:</strong>{" "}
-            {booking.status || "N/A"}
-          </p>
+                                    <span
+                                        className={`flight-status ${getStatusClass(
+                                            booking.flightStatus
+                                        )}`}
+                                    >
+                                        {booking.flightStatus}
+                                    </span>
+                                </div>
+
+                                {/* ROUTE */}
+                                <div className="booking-route">
+                                    <div className="route-location">
+                                        <strong>{booking.originCode}</strong>
+                                        <span>{booking.origin}</span>
+                                    </div>
+
+                                    <div className="route-middle">
+                                        <div className="route-line" />
+                                        <span>✈</span>
+                                        <div className="route-line" />
+                                    </div>
+
+                                    <div className="route-location destination">
+                                        <strong>{booking.destinationCode}</strong>
+                                        <span>{booking.destination}</span>
+                                    </div>
+                                </div>
+
+                                <div className="booking-divider" />
+
+                                {/* TRIP DETAILS */}
+                                <div className="booking-details">
+                                    <div className="booking-detail-row">
+                                        <span>Arrival</span>
+                                        <strong>{booking.arrival || "—"}</strong>
+                                    </div>
+
+                                    <div className="booking-detail-row">
+                                        <span>
+                                            {booking.tripStatus === "Cancelled"
+                                                ? "Cancelled"
+                                                : "Departed"}
+                                        </span>
+                                        <strong>{booking.departed || "—"}</strong>
+                                    </div>
+
+                                    <div className="booking-detail-row">
+                                        <span>Terminal</span>
+                                        <strong>{booking.terminal || "—"}</strong>
+                                    </div>
+
+                                    <div className="booking-detail-row">
+                                        <span>Gate</span>
+                                        <strong>{booking.gate || "—"}</strong>
+                                    </div>
+
+                                    <div className="booking-detail-row passenger-row">
+                                        <span>Passenger</span>
+                                        <strong>{booking.passenger || "—"}</strong>
+                                    </div>
+                                </div>
+
+                                <div className="booking-divider" />
+
+                                {/* ACTION BUTTONS */}
+                                <div className="booking-card-actions">
+                                    <button
+                                        type="button"
+                                        className="view-details-button"
+                                        onClick={() => handleViewDetails(booking)}
+                                    >
+                                        View Details
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="download-ticket-button"
+                                        onClick={() =>
+                                            handleDownloadTicket(booking)
+                                        }
+                                        disabled={
+                                            booking.bookingStatus !== "CONFIRMED"
+                                        }
+                                        title={
+                                            booking.bookingStatus !== "CONFIRMED"
+                                                ? "Ticket is available after booking confirmation"
+                                                : "Download ticket"
+                                        }
+                                    >
+                                        Download Ticket
+                                    </button>
+                                </div>
+
+                                <div className="booking-reference">
+                                    Booking ID: {booking.id}
+                                    <span>{booking.bookingStatus}</span>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                ) : (
+                    <div className="no-bookings">
+                        <div>✈</div>
+                        <h3>No bookings found</h3>
+                        <p>
+                            Try another search term or select a different booking
+                            filter.
+                        </p>
+                    </div>
+                )}
+            </main>
         </div>
-      ))
-    )}
-  </div>
-);
+    );
 }
-export default MyBookings;
+
+export default Bookings;

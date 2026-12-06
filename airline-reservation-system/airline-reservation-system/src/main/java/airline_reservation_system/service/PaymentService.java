@@ -1,9 +1,18 @@
+
 package airline_reservation_system.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.razorpay.Order;
+import com.razorpay.RazorpayClient;
+import com.razorpay.RazorpayException;
+import com.razorpay.Utils;
 
 import airline_reservation_system.entity.Booking;
 import airline_reservation_system.entity.Payment;
@@ -16,14 +25,25 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final BookingRepository bookingRepository;
     private final EmailService emailService;
+   // private final ReceiptPdfService receiptPdfService;
+    private final RazorpayClient razorpayClient;
+    private final String razorpayKeySecret;
+    
 
-    public PaymentService(PaymentRepository paymentRepository,
-                          BookingRepository bookingRepository,
-                          EmailService emailService) {
+    public PaymentService(
+            PaymentRepository paymentRepository,
+            BookingRepository bookingRepository,
+            EmailService emailService,
+            RazorpayClient razorpayClient,
+          //  ReceiptPdfService receiptPdfService,
+            @Value("${razorpay.key.secret}") String razorpayKeySecret) {
 
         this.paymentRepository = paymentRepository;
         this.bookingRepository = bookingRepository;
         this.emailService = emailService;
+        //this.receiptPdfService = receiptPdfService;
+        this.razorpayClient = razorpayClient;
+        this.razorpayKeySecret = razorpayKeySecret;
     }
 
     // Handle payment failure
@@ -32,6 +52,11 @@ public class PaymentService {
         Payment payment = paymentRepository.findByPaymentId(paymentId)
                 .orElseThrow(() -> new RuntimeException(
                         "Payment not found: " + paymentId));
+
+        if ("SUCCESS".equals(payment.getPaymentStatus())) {
+            throw new RuntimeException(
+                    "A successful payment cannot be marked as failed");
+        }
 
         payment.setPaymentStatus("FAILED");
 
@@ -52,7 +77,7 @@ public class PaymentService {
                         new RuntimeException("Payment not found"));
     }
 
-    // Get payment by payment ID
+    // Get payment by internal payment ID
     public Payment getPaymentByPaymentId(String paymentId) {
 
         return paymentRepository.findByPaymentId(paymentId)
@@ -60,25 +85,35 @@ public class PaymentService {
                         new RuntimeException("Payment not found"));
     }
 
-    // Initiate payment
-    public Payment initiatePayment(String bookingId,
-                                   Double amount,
-                                   String paymentMethod) {
+    // Create internal payment record
+    public Payment initiatePayment(
+            String bookingId,
+            
+            String paymentMethod) {
 
         Booking booking = bookingRepository.findByBookingId(bookingId)
                 .orElseThrow(() -> new RuntimeException(
                         "Booking not found: " + bookingId));
+
+        Double fare = booking.getFare();
+        if (fare == null || !Double.isFinite(fare) || fare <= 0) {
+            throw new RuntimeException("Invalid payment amount");
+        }
+
+        if (!"PENDING".equals(booking.getStatus())) {
+            throw new RuntimeException(
+                    "Only pending bookings can be paid");
+        }
 
         Payment payment = new Payment();
 
         long paymentCount = paymentRepository.count() + 1;
 
         payment.setPaymentId(
-                "PAY" + String.format("%03d", paymentCount)
-        );
+                "PAY" + String.format("%03d", paymentCount));
 
         payment.setBooking(booking);
-        payment.setAmount(amount);
+        payment.setAmount(booking.getFare());
         payment.setPaymentMethod(paymentMethod);
         payment.setPaymentStatus("PENDING");
         payment.setPaymentDate(LocalDateTime.now());
@@ -86,26 +121,188 @@ public class PaymentService {
         return paymentRepository.save(payment);
     }
 
-    // Handle successful payment
+    // Create Razorpay Order
+    public Order createRazorpayOrder(String paymentId) {
+
+        Payment payment = paymentRepository.findByPaymentId(paymentId)
+                .orElseThrow(() -> new RuntimeException(
+                        "Payment not found: " + paymentId));
+
+        if (!"PENDING".equals(payment.getPaymentStatus())) {
+            throw new RuntimeException(
+                    "Payment is not in PENDING status");
+        }
+
+        if (payment.getRazorpayOrderId() != null) {
+            throw new RuntimeException(
+                    "A Razorpay order already exists for this payment");
+        }
+
+        try {
+
+            // Convert rupees into paise
+            long amountInPaise = Math.round(payment.getAmount() * 100);
+
+            if (amountInPaise <= 0 || amountInPaise > Integer.MAX_VALUE) {
+                throw new RuntimeException("Invalid payment amount");
+            }
+
+            // Prepare Razorpay order details
+            JSONObject orderRequest = new JSONObject();
+
+            orderRequest.put("amount", amountInPaise);
+            orderRequest.put("currency", "INR");
+            orderRequest.put("receipt", payment.getPaymentId());
+
+            // Create order through Razorpay
+            Order order = razorpayClient.orders.create(orderRequest);
+
+            // Save Razorpay order ID
+            payment.setRazorpayOrderId(order.get("id"));
+
+            paymentRepository.save(payment);
+
+            return order;
+
+        } catch (RazorpayException e) {
+
+            throw new RuntimeException(
+                    "Unable to create Razorpay order: " + e.getMessage());
+        }
+    }
+
+    // Verify Razorpay Payment
+    @Transactional
+    public Payment verifyRazorpayPayment(
+            String razorpayOrderId,
+            String razorpayPaymentId,
+            String razorpaySignature) {
+
+        try {
+
+            // Find our payment record
+            Payment payment = paymentRepository
+                    .findByRazorpayOrderId(razorpayOrderId)
+                    .orElseThrow(() -> new RuntimeException(
+                            "Payment record not found"));
+
+            // Prevent processing the same successful payment twice
+            if ("SUCCESS".equals(payment.getPaymentStatus())) {
+
+                if (razorpayPaymentId.equals(
+                        payment.getRazorpayPaymentId())) {
+                    return payment;
+                }
+
+                throw new RuntimeException(
+                        "This payment has already been completed");
+            }
+
+            // Prepare signature verification payload
+            String payload =
+                    razorpayOrderId + "|" + razorpayPaymentId;
+
+            // Verify signature using Razorpay Key Secret
+            boolean isValid = Utils.verifySignature(
+                    payload,
+                    razorpaySignature,
+                    razorpayKeySecret
+            );
+
+            if (!isValid) {
+                throw new RuntimeException(
+                        "Invalid Razorpay payment signature");
+            }
+
+            // Fetch actual payment details from Razorpay
+            com.razorpay.Payment razorpayPayment =
+                    razorpayClient.payments.fetch(razorpayPaymentId);
+
+            // Confirm that the fetched payment belongs to our order
+            String actualOrderId = razorpayPayment.get("order_id");
+
+            if (!razorpayOrderId.equals(actualOrderId)) {
+                throw new RuntimeException(
+                        "Razorpay order ID does not match");
+            }
+
+            // Check actual payment status
+            String actualStatus = razorpayPayment.get("status");
+
+            if (!"captured".equalsIgnoreCase(actualStatus)) {
+                throw new RuntimeException(
+                        "Payment is not captured yet. Current status: "
+                                + actualStatus);
+            }
+
+            // Verify amount
+            Number actualAmount =
+                    (Number) razorpayPayment.get("amount");
+
+            long expectedAmount =
+                    Math.round(payment.getAmount() * 100);
+
+            if (actualAmount == null
+                    || actualAmount.longValue() != expectedAmount) {
+                throw new RuntimeException(
+                        "Payment amount does not match");
+            }
+
+            // Verify currency
+            String currency = razorpayPayment.get("currency");
+
+            if (!"INR".equals(currency)) {
+                throw new RuntimeException(
+                        "Payment currency does not match");
+            }
+
+            // Store Razorpay payment ID
+            payment.setRazorpayPaymentId(razorpayPaymentId);
+
+            // Mark payment successful only after verification
+            payment.setPaymentStatus("SUCCESS");
+
+            paymentRepository.save(payment);
+
+            // Confirm booking and send confirmation email
+            return handlePaymentSuccess(payment.getPaymentId());
+
+        } catch (RazorpayException e) {
+
+            throw new RuntimeException(
+                    "Razorpay verification failed: " + e.getMessage());
+        }
+    }
+
+    // Handle successful verified payment
+    @Transactional
     public Payment handlePaymentSuccess(String paymentId) {
 
         Payment payment = paymentRepository.findByPaymentId(paymentId)
                 .orElseThrow(() -> new RuntimeException(
                         "Payment not found: " + paymentId));
 
-        // Update payment status
-        payment.setPaymentStatus("SUCCESS");
+        // Never confirm a payment that has not been verified
+        if (!"SUCCESS".equals(payment.getPaymentStatus())
+                || payment.getRazorpayPaymentId() == null) {
 
-        // Get the booking connected to this payment
+            throw new RuntimeException(
+                    "Payment must be verified before confirming booking");
+        }
+
         Booking booking = payment.getBooking();
 
-        // Confirm the booking
+        // Avoid sending duplicate confirmation emails
+        if ("CONFIRMED".equals(booking.getStatus())) {
+            return payment;
+        }
+
+        // Confirm booking
         booking.setStatus("CONFIRMED");
 
-        // Save the updated booking
         bookingRepository.save(booking);
 
-        // Send payment confirmation email
+        // Send confirmation email
         if (booking.getPassenger() != null
                 && booking.getPassenger().getEmail() != null) {
 
@@ -118,6 +315,8 @@ public class PaymentService {
                     "Dear " + booking.getPassenger().getFirstName() + ",\n\n"
                     + "Your payment has been completed successfully.\n\n"
                     + "Payment ID: " + payment.getPaymentId() + "\n"
+                    + "Razorpay Payment ID: "
+                    + payment.getRazorpayPaymentId() + "\n"
                     + "Booking ID: " + booking.getBookingId() + "\n"
                     + "Amount: " + payment.getAmount() + "\n"
                     + "Payment Method: " + payment.getPaymentMethod() + "\n"
@@ -126,62 +325,46 @@ public class PaymentService {
                     + "Thank you for choosing our Airline Reservation System.\n\n"
                     + "Have a safe journey!";
 
-            emailService.sendEmail(
-                    email,
-                    subject,
-                    message
-            );
+         //  byte[] receiptPdf = receiptPdfService.generateReceipt(payment);
+
+          String filename = "Booking_Receipt_"
+ + booking.getBookingId() + ".pdf";
+
+
         }
 
-        // Save and return the updated payment
         return paymentRepository.save(payment);
     }
 
-    // ---------------------------------------------------------
-    // SPRINT 7 - TASK 7
-    // Mark payment as REFUND_PENDING
-    // ---------------------------------------------------------
-
+    // Request refund
     public Payment requestRefund(String paymentId) {
 
         Payment payment = paymentRepository.findByPaymentId(paymentId)
                 .orElseThrow(() -> new RuntimeException(
                         "Payment not found: " + paymentId));
 
-        // Refund can only be requested for a successful payment
         if (!"SUCCESS".equals(payment.getPaymentStatus())) {
-
             throw new RuntimeException(
-                    "Refund can only be requested for a successful payment"
-            );
+                    "Refund can only be requested for a successful payment");
         }
 
-        // Update refund status
         payment.setPaymentStatus("REFUND_PENDING");
 
         return paymentRepository.save(payment);
     }
 
-    // ---------------------------------------------------------
-    // SPRINT 7 - TASK 7
-    // Mark payment as REFUNDED
-    // ---------------------------------------------------------
-
+    // Complete refund
     public Payment completeRefund(String paymentId) {
 
         Payment payment = paymentRepository.findByPaymentId(paymentId)
                 .orElseThrow(() -> new RuntimeException(
                         "Payment not found: " + paymentId));
 
-        // Refund can only be completed when it is pending
         if (!"REFUND_PENDING".equals(payment.getPaymentStatus())) {
-
             throw new RuntimeException(
-                    "Payment must be in REFUND_PENDING status"
-            );
+                    "Payment must be in REFUND_PENDING status");
         }
 
-        // Update payment status
         payment.setPaymentStatus("REFUNDED");
 
         return paymentRepository.save(payment);

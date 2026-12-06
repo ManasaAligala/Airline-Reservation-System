@@ -1,6 +1,7 @@
+
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
 
 function Login() {
     const [email, setEmail] = useState("");
@@ -17,121 +18,156 @@ function Login() {
         setLoading(true);
 
         try {
+            // Step 1: Login
             const response = await axios.post(
                 "http://localhost:8080/api/users/login",
                 {
-                    email: email,
-                    password: password,
+                    email: email.trim(),
+                    password: password
+                },
+                {
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
                 }
             );
 
-            const token = response.data.token;
+            const token = response.data?.token;
 
             if (!token) {
-                setError("Login failed: JWT token was not returned.");
-                return;
+                throw new Error("JWT token was not returned by the server.");
             }
 
-            // Save authentication details
-            localStorage.setItem("token", token);
-            localStorage.setItem("email", email);
+            // Step 2: Decode JWT payload
+            const base64Payload = token
+                .split(".")[1]
+                .replace(/-/g, "+")
+                .replace(/_/g, "/");
 
-            // Read the role from the JWT payload
             const payload = JSON.parse(
-                atob(
-                    token
-                        .split(".")[1]
-                        .replace(/-/g, "+")
-                        .replace(/_/g, "/")
+                decodeURIComponent(
+                    Array.from(atob(base64Payload))
+                        .map(char =>
+                            "%" +
+                            char.charCodeAt(0)
+                                .toString(16)
+                                .padStart(2, "0")
+                        )
+                        .join("")
                 )
             );
 
             const role = payload.role;
 
-            // Navigate based on the user's role
-            if (role === "ADMIN") {
-                navigate("/admin-dashboard");
-            } else if (role === "CUSTOMER") {
-                navigate("/profile");
-            } else {
-                setError(
-                    "Login successful, but the user role was not found in the token."
-                );
-                localStorage.removeItem("token");
-                localStorage.removeItem("email");
+            if (role !== "ADMIN" && role !== "CUSTOMER") {
+                throw new Error("Invalid user role in login token.");
             }
+
+            // Step 3: Check token expiration
+            if (payload.exp && payload.exp * 1000 <= Date.now()) {
+                throw new Error("The server returned an expired login token.");
+            }
+
+            // Step 4: Store token immediately
+            localStorage.setItem("token", token);
+            localStorage.setItem("email", email.trim());
+            localStorage.setItem("role", role);
+            localStorage.setItem("hasRegistered", "true");
+
+            // Step 5: Verify token using profile endpoint
+            const profileResponse = await axios.get(
+                "http://localhost:8080/api/users/profile",
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            const user = profileResponse.data;
+
+            if (!user || !user.id) {
+                throw new Error("User profile or database ID was not returned.");
+            }
+
+            // Step 6: Store user information
+            localStorage.setItem("user", JSON.stringify(user));
+
+            console.log("Login successful");
+            console.log("User ID:", user.id);
+            console.log("User Role:", role);
+
+            // Step 7: Navigate according to role
+            if (role === "ADMIN") {
+                navigate("/admin-dashboard", { replace: true });
+            } else {
+                navigate("/dashboard", { replace: true });
+            }
+
         } catch (error) {
             console.error("Login error:", error);
 
-            setError(
+            // Clear invalid login information
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            localStorage.removeItem("email");
+            localStorage.removeItem("role");
+
+            const message =
                 error.response?.data?.message ||
-                "Login failed. Please check your email and password."
-            );
+                error.response?.data?.error ||
+                error.message ||
+                "Login failed. Please try again.";
+
+            setError(message);
+
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div
-            style={{
-                maxWidth: "400px",
-                margin: "60px auto",
-                padding: "25px",
-                border: "1px solid #ddd",
-                borderRadius: "10px",
-                fontFamily: "Arial, sans-serif",
-            }}
-        >
-            <h1>Login</h1>
+        <div style={styles.page}>
+            <form onSubmit={handleLogin} style={styles.form}>
 
-            <form onSubmit={handleLogin}>
-                <div style={{ marginBottom: "15px" }}>
-                    <label htmlFor="email">Email</label>
+                <Link to="/" style={styles.logo}>
+                    ✈ SKYWARD AIRLINES
+                </Link>
+
+                <h1 style={styles.heading}>Welcome Back!</h1>
+
+                <p style={styles.subtitle}>
+                    Login to continue your journey.
+                </p>
+
+                <div style={styles.field}>
+                    <label htmlFor="email">Email Address</label>
 
                     <input
                         id="email"
                         type="email"
                         value={email}
-                        onChange={(event) =>
-                            setEmail(event.target.value)
-                        }
+                        onChange={(event) => setEmail(event.target.value)}
                         placeholder="Enter your email"
                         required
-                        style={{
-                            display: "block",
-                            width: "100%",
-                            padding: "10px",
-                            marginTop: "5px",
-                            boxSizing: "border-box",
-                        }}
                     />
                 </div>
 
-                <div style={{ marginBottom: "15px" }}>
+                <div style={styles.field}>
                     <label htmlFor="password">Password</label>
 
                     <input
                         id="password"
                         type="password"
                         value={password}
-                        onChange={(event) =>
-                            setPassword(event.target.value)
-                        }
+                        onChange={(event) => setPassword(event.target.value)}
                         placeholder="Enter your password"
                         required
-                        style={{
-                            display: "block",
-                            width: "100%",
-                            padding: "10px",
-                            marginTop: "5px",
-                            boxSizing: "border-box",
-                        }}
                     />
                 </div>
 
                 {error && (
-                    <p style={{ color: "red" }}>
+                    <p role="alert" style={styles.error}>
                         {error}
                     </p>
                 )}
@@ -140,22 +176,107 @@ function Login() {
                     type="submit"
                     disabled={loading}
                     style={{
-                        width: "100%",
-                        padding: "12px",
-                        backgroundColor: "#007bff",
-                        color: "white",
-                        border: "none",
-                        borderRadius: "5px",
-                        cursor: loading
-                            ? "not-allowed"
-                            : "pointer",
+                        ...styles.button,
+                        opacity: loading ? 0.7 : 1
                     }}
                 >
                     {loading ? "Logging in..." : "Login"}
                 </button>
+
+                <p style={styles.footer}>
+                    Don't have an account?{" "}
+                    <Link to="/register">Register here</Link>
+                </p>
+
+                <Link to="/" style={styles.homeLink}>
+                    ← Back to Home
+                </Link>
+
             </form>
         </div>
     );
 }
+
+const styles = {
+    page: {
+        minHeight: "100vh",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        padding: "20px",
+        background: "#f0f4f8",
+        fontFamily: "Arial, sans-serif"
+    },
+
+    form: {
+        width: "100%",
+        maxWidth: "420px",
+        padding: "35px",
+        backgroundColor: "#ffffff",
+        borderRadius: "12px",
+        boxShadow: "0 5px 25px rgba(0,0,0,0.10)",
+        display: "flex",
+        flexDirection: "column",
+        gap: "17px",
+        boxSizing: "border-box"
+    },
+
+    logo: {
+        textAlign: "center",
+        color: "#1769aa",
+        fontWeight: "bold",
+        fontSize: "20px",
+        textDecoration: "none",
+        letterSpacing: "1px"
+    },
+
+    heading: {
+        textAlign: "center",
+        color: "#16325c",
+        margin: "5px 0 0"
+    },
+
+    subtitle: {
+        textAlign: "center",
+        color: "#777",
+        margin: "0 0 8px"
+    },
+
+    field: {
+        display: "flex",
+        flexDirection: "column",
+        gap: "8px"
+    },
+
+    error: {
+        color: "red",
+        fontSize: "14px",
+        overflowWrap: "anywhere"
+    },
+
+    button: {
+        padding: "13px",
+        backgroundColor: "#1769aa",
+        color: "white",
+        border: "none",
+        borderRadius: "6px",
+        fontSize: "16px",
+        fontWeight: "bold",
+        cursor: "pointer"
+    },
+
+    footer: {
+        textAlign: "center",
+        fontSize: "14px",
+        margin: 0
+    },
+
+    homeLink: {
+        textAlign: "center",
+        textDecoration: "none",
+        color: "#1769aa",
+        fontSize: "14px"
+    }
+};
 
 export default Login;

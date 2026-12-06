@@ -7,30 +7,58 @@ const SeatSelection = () => {
     const navigate = useNavigate();
     const location = useLocation();
 
+    // Main Airline Database Flight ID
     const flightId = location.state?.flightId;
     const flight = location.state?.flight;
+    const date = location.state?.date;
 
     const [seats, setSeats] = useState([]);
     const [selectedSeat, setSelectedSeat] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
+    // Fetch seats belonging to the selected Main DB flight
     useEffect(() => {
         if (!flightId) return;
 
         const fetchSeats = async () => {
             setLoading(true);
             setError("");
+            setSeats([]);
+            setSelectedSeat(null);
 
             try {
+                const token = localStorage.getItem("token");
+
                 const response = await axios.get(
-                    `http://localhost:8080/api/seats/flight/${flightId}/available`
+                    `http://localhost:8080/api/seats/flight/${flightId}/available`,
+                    {
+                        headers: token
+                            ? { Authorization: `Bearer ${token}` }
+                            : {}
+                    }
                 );
 
-                setSeats(response.data);
+                console.log("Main Database Flight ID:", flightId);
+                console.log("Seats Backend Response:", response.data);
+
+                const seatData = Array.isArray(response.data)
+                    ? response.data
+                    : response.data?.seats ||
+                      response.data?.content ||
+                      response.data?.data ||
+                      [];
+
+                setSeats(Array.isArray(seatData) ? seatData : []);
+
             } catch (err) {
                 console.error("Error loading seats:", err);
-                setError("Unable to load available seats. Please try again.");
+
+                setError(
+                    err.response?.status === 404
+                        ? "Seat details were not found for this flight."
+                        : "Unable to load available seats. Please try again."
+                );
             } finally {
                 setLoading(false);
             }
@@ -39,11 +67,16 @@ const SeatSelection = () => {
         fetchSeats();
     }, [flightId]);
 
+    // Select an available seat
     const handleSeatClick = (seat) => {
-        if (seat.status !== "AVAILABLE") return;
+        if (seat.status?.toUpperCase() !== "AVAILABLE") {
+            return;
+        }
+
         setSelectedSeat(seat);
     };
 
+    // Continue to passenger details
     const handleContinue = () => {
         if (!selectedSeat) {
             alert("Please select an available seat.");
@@ -52,8 +85,10 @@ const SeatSelection = () => {
 
         navigate("/passenger-details", {
             state: {
-                flightId,
-                flight,
+                flightId: Number(flightId),
+                scheduleFlightId: flight?.id,
+                flight: flight,
+                date: date,
                 seatId: selectedSeat.id,
                 seatNumber: selectedSeat.seatNumber
             }
@@ -65,10 +100,8 @@ const SeatSelection = () => {
             <div style={styles.container}>
                 <h1>Select Your Seat</h1>
                 <p>Please select a flight before choosing a seat.</p>
-                <button
-                    type="button"
-                    onClick={() => navigate("/flights/search")}
-                >
+
+                <button onClick={() => navigate("/flights/search")}>
                     Back to Flight Search
                 </button>
             </div>
@@ -79,52 +112,84 @@ const SeatSelection = () => {
         <div style={styles.container}>
             <h1>Select Your Seat</h1>
 
-            {flight && (
-                <p>
-                    Flight: <strong>{flight.flightNumber}</strong>
-                </p>
-            )}
+            <p>
+                Flight:{" "}
+                <strong>
+                    {flight?.flightNumber || flight?.flight || flightId}
+                </strong>
+            </p>
 
             <p style={styles.subtitle}>
                 Choose an available seat for your flight.
             </p>
 
             <div style={styles.legend}>
-                <span><span style={{ ...styles.legendBox, backgroundColor: "green" }} /> Available</span>
-                <span><span style={{ ...styles.legendBox, backgroundColor: "red" }} /> Booked</span>
-                <span><span style={{ ...styles.legendBox, backgroundColor: "blue" }} /> Selected</span>
+                <span>
+                    <span
+                        style={{
+                            ...styles.legendBox,
+                            backgroundColor: "green"
+                        }}
+                    />
+                    Available
+                </span>
+
+                <span>
+                    <span
+                        style={{
+                            ...styles.legendBox,
+                            backgroundColor: "red"
+                        }}
+                    />
+                    Booked
+                </span>
+
+                <span>
+                    <span
+                        style={{
+                            ...styles.legendBox,
+                            backgroundColor: "blue"
+                        }}
+                    />
+                    Selected
+                </span>
             </div>
 
             {loading && <p>Loading seats...</p>}
+
             {error && <p style={{ color: "red" }}>{error}</p>}
 
             {!loading && !error && seats.length === 0 && (
-                <p>No available seats were returned for this flight.</p>
+                <p>No seats were returned for this flight.</p>
             )}
 
-            {!loading && !error && seats.length > 0 && (
+            {!loading && seats.length > 0 && (
                 <div style={styles.aircraft}>
                     <h2>✈ Aircraft</h2>
 
                     <div style={styles.seatGrid}>
                         {seats.map((seat) => {
-                            const isSelected = selectedSeat?.id === seat.id;
+                            const isSelected =
+                                selectedSeat?.id === seat.id;
+
+                            const isAvailable =
+                                seat.status?.toUpperCase() === "AVAILABLE";
 
                             return (
                                 <button
                                     type="button"
                                     key={seat.id}
                                     onClick={() => handleSeatClick(seat)}
-                                    disabled={seat.status !== "AVAILABLE"}
+                                    disabled={!isAvailable}
                                     title={`Seat ${seat.seatNumber} — ${seat.status}`}
                                     style={{
                                         ...styles.seat,
                                         backgroundColor: isSelected
                                             ? "blue"
-                                            : seat.status === "AVAILABLE"
+                                            : isAvailable
                                                 ? "green"
                                                 : "red",
-                                        cursor: seat.status === "AVAILABLE"
+                                        cursor: isAvailable
                                             ? "pointer"
                                             : "not-allowed"
                                     }}
@@ -140,7 +205,10 @@ const SeatSelection = () => {
             <div style={styles.selection}>
                 {selectedSeat ? (
                     <>
-                        <h3>Selected Seat: {selectedSeat.seatNumber}</h3>
+                        <h3>
+                            Selected Seat: {selectedSeat.seatNumber}
+                        </h3>
+
                         <button
                             type="button"
                             style={styles.continueButton}
@@ -218,4 +286,5 @@ const styles = {
 };
 
 export default SeatSelection;
+
 

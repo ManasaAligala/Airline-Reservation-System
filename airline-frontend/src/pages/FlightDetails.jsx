@@ -1,116 +1,235 @@
 
-import React, { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import React, { useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 
 const FlightDetails = () => {
-  const { id } = useParams();
-  const navigate = useNavigate();
+    const navigate = useNavigate();
+    const location = useLocation();
 
-  const [flight, setFlight] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+    const [isConnecting, setIsConnecting] = useState(false);
 
-  useEffect(() => {
-    const fetchFlightDetails = async () => {
-      try {
-        const token = localStorage.getItem("token");
+    // Receive selected flight from FlightSearch
+    const flight = location.state?.flight;
+    const date = location.state?.date || "";
+    const from = location.state?.from || "";
+    const to = location.state?.to || "";
 
-        const response = await axios.get(
-          `http://localhost:8080/api/flights/${id}`,
-          {
-            headers: token
-              ? { Authorization: `Bearer ${token}` }
-              : {},
-          }
+    if (!flight) {
+        return (
+            <div style={{ padding: "30px" }}>
+                <h2>Flight details are not available.</h2>
+                <p>Please return to flight search and select a flight again.</p>
+                <button onClick={() => navigate("/flights/search")}>
+                    Back to Search
+                </button>
+            </div>
         );
+    }
 
-        setFlight(response.data);
-      } catch (error) {
-        console.error("Flight details error:", error);
-        setError("Unable to load flight details.");
-      } finally {
-        setLoading(false);
-      }
+    // Connect selected flight to Main Database
+    const handleSelectSeat = async () => {
+        if (!flight.id) {
+            alert("Schedule Server flight ID is missing.");
+            return;
+        }
+
+        try {
+            setIsConnecting(true);
+
+            // Read login token
+            const token = localStorage.getItem("token");
+
+            // Check whether token exists
+            if (!token || token.trim() === "") {
+                alert("Your login session is missing. Please log in again.");
+                navigate("/login");
+                return;
+            }
+
+            // Connect selected Schedule Server flight
+            const response = await axios.post(
+                `http://localhost:8080/api/flights/connect/${flight.id}`,
+                {},
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        "Content-Type": "application/json"
+                    }
+                }
+            );
+
+            // Main Database flight ID
+            const mainFlightId = response.data?.id;
+
+            if (!mainFlightId) {
+                throw new Error(
+                    "Main Database flight ID was not returned."
+                );
+            }
+
+            alert("Flight connected successfully! Opening seat selection.");
+
+            navigate("/seat-selection", {
+                state: {
+                    flightId: mainFlightId,
+                    scheduleFlightId: flight.id,
+                    flight: flight,
+                    date: date,
+                    from: from,
+                    to: to
+                }
+            });
+
+        } 
+catch (error) {
+    console.error("Flight connection error:", error);
+    console.log("HTTP Status:", error.response?.status);
+    console.log("Response Data:", error.response?.data);
+    console.log("Request URL:", error.config?.url);
+
+    const message =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        error.message ||
+        "Unable to connect this flight.";
+
+    alert(
+        `Flight connection failed!\n` +
+        `Status: ${error.response?.status || "No response"}\n` +
+        `Reason: ${message}`
+    );
+}finally {
+            setIsConnecting(false);
+        }
     };
 
-    fetchFlightDetails();
-  }, [id]);
+    const departure =
+        flight.departureAirport?.name ||
+        from ||
+        flight.sourceCity ||
+        flight.from ||
+        "N/A";
 
-  if (loading) {
-    return <p>Loading flight details...</p>;
-  }
+    const arrival =
+        flight.arrivalAirport?.name ||
+        to ||
+        flight.destinationCity ||
+        flight.to ||
+        "N/A";
 
-  if (error) {
-    return <p>{error}</p>;
-  }
+    const departureCode =
+        flight.departureAirport?.code || from || "N/A";
 
-  if (!flight) {
-    return <p>Flight not found.</p>;
-  }
+    const arrivalCode =
+        flight.arrivalAirport?.code || to || "N/A";
 
-  const handleSelectSeat = () => {
-    navigate("/seat-selection", {
-      state: {
-        flightId: flight.id,
-        flight: flight,
-      },
-    });
-  };
+    const duration = flight.durationMinutes
+        ? `${flight.durationMinutes} minutes`
+        : flight.duration || "N/A";
 
-  return (
-    <div>
-      <h1>Flight Details</h1>
+    const price =
+        flight.price ?? flight.fare ?? flight.ticketPrice ?? "N/A";
 
-      <div>
-        <h2>{flight.flightNumber}</h2>
+    return (
+        <div style={{
+            maxWidth: "850px",
+            margin: "40px auto",
+            padding: "30px",
+            background: "#ffffff",
+            borderRadius: "12px",
+            boxShadow: "0 4px 18px rgba(0,0,0,0.1)"
+        }}>
 
-        <p>
-          <strong>Airline:</strong> {flight.airline}
-        </p>
+            <h1>Flight Details</h1>
 
-        <p>
-          <strong>From:</strong>{" "}
-          {flight.departureAirport?.name} (
-          {flight.departureAirport?.code})
-        </p>
+            <h2>{flight.flightNumber || flight.flight || "Flight"}</h2>
 
-        <p>
-          <strong>To:</strong>{" "}
-          {flight.arrivalAirport?.name} (
-          {flight.arrivalAirport?.code})
-        </p>
+            <hr />
 
-        <p>
-          <strong>Duration:</strong>{" "}
-          {flight.durationMinutes} minutes
-        </p>
+            <p>
+                <strong>Airline:</strong> {flight.airline || "N/A"}
+            </p>
 
-        <p>
-          <strong>Status:</strong> {flight.status}
-        </p>
+            <p>
+                <strong>From:</strong> {departure} ({departureCode})
+            </p>
 
-        <p>
-          <strong>Aircraft:</strong> {flight.aircraft?.model}
-        </p>
+            <p>
+                <strong>To:</strong> {arrival} ({arrivalCode})
+            </p>
 
-        <p>
-          <strong>Capacity:</strong> {flight.aircraft?.capacity}
-        </p>
-      </div>
+            <p>
+                <strong>Departure:</strong>{" "}
+                {flight.departureTime || flight.scheduledDepartureTime || "N/A"}
+            </p>
 
-      <button type="button" onClick={handleSelectSeat}>
-        Select Seat
-      </button>
+            <p>
+                <strong>Arrival:</strong>{" "}
+                {flight.arrivalTime || flight.scheduledArrivalTime || "N/A"}
+            </p>
 
-      <button
-        type="button"
-        onClick={() => navigate("/flights/search")}
-      >
-        ← Back to Search
-      </button>
-    </div>
-  );
+            <p>
+                <strong>Travel Date:</strong> {date || "N/A"}
+            </p>
+
+            <p>
+                <strong>Duration:</strong> {duration}
+            </p>
+
+            <p>
+                <strong>Price:</strong>{" "}
+                {price === "N/A" ? price : `₹${price}`}
+            </p>
+
+            <p>
+                <strong>Status:</strong> {flight.status || "N/A"}
+            </p>
+
+            <p>
+                <strong>Aircraft:</strong> {flight.aircraft?.model || "N/A"}
+            </p>
+
+            <p>
+                <strong>Capacity:</strong> {flight.aircraft?.capacity || "N/A"}
+            </p>
+
+            <hr />
+
+            <button
+                type="button"
+                onClick={handleSelectSeat}
+                disabled={isConnecting}
+                style={{
+                    padding: "12px 25px",
+                    background: isConnecting ? "#888888" : "#1768aa",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "7px",
+                    cursor: isConnecting ? "not-allowed" : "pointer",
+                    marginRight: "12px"
+                }}
+            >
+                {isConnecting
+                    ? "Connecting Flight..."
+                    : "Continue to Seat Selection →"}
+            </button>
+
+            <button
+                type="button"
+                onClick={() => navigate("/flights/search")}
+                disabled={isConnecting}
+                style={{
+                    padding: "12px 25px",
+                    cursor: "pointer",
+                    borderRadius: "7px"
+                }}
+            >
+                ← Back to Search
+            </button>
+
+        </div>
+    );
 };
 
 export default FlightDetails;

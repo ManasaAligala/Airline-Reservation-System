@@ -1,4 +1,3 @@
-
 package airline_reservation_system.config;
 
 import java.util.List;

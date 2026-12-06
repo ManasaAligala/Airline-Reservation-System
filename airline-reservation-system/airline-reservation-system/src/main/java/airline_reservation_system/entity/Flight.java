@@ -1,10 +1,10 @@
+
 package airline_reservation_system.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-
 
 @Entity
 @Table(name = "flights")
@@ -13,6 +13,10 @@ public class Flight {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    // Connects this flight to the Flight Schedule Server
+    @Column(name = "schedule_flight_id", unique = true)
+    private Long scheduleFlightId;
 
     @NotBlank(message = "Flight number is required")
     @Column(nullable = false, unique = true)
@@ -52,6 +56,14 @@ public class Flight {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Long getScheduleFlightId() {
+        return scheduleFlightId;
+    }
+
+    public void setScheduleFlightId(Long scheduleFlightId) {
+        this.scheduleFlightId = scheduleFlightId;
     }
 
     public String getFlightNumber() {
@@ -109,5 +121,5 @@ public class Flight {
     public void setStatus(String status) {
         this.status = status;
     }
-    
 }
+

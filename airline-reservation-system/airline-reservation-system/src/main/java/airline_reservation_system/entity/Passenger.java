@@ -1,3 +1,4 @@
+
 package airline_reservation_system.entity;
 
 import jakarta.persistence.*;
@@ -34,21 +35,16 @@ public class Passenger {
     @Column(nullable = false)
     private Integer age;
 
-    @OneToOne
-    @JoinColumn(name = "seat_id", nullable = false, unique = true)
-    private Seat seat;
-
     public Passenger() {
     }
 
-    public Passenger(String firstName, String lastName, String email,
-                     String phoneNumber, Integer age, Seat seat) {
+    public Passenger(String firstName, String lastName,
+                     String email, String phoneNumber, Integer age) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.phoneNumber = phoneNumber;
         this.age = age;
-        this.seat = seat;
     }
 
     public Long getId() {
@@ -93,13 +89,5 @@ public class Passenger {
 
     public void setAge(Integer age) {
         this.age = age;
-    }
-
-    public Seat getSeat() {
-        return seat;
-    }
-
-    public void setSeat(Seat seat) {
-        this.seat = seat;
     }
 }
