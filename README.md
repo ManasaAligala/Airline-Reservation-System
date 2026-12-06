@@ -225,13 +225,13 @@ Update database username, password, and other environment-specific settings befo
 6\. ## Application Screenshots
 
 ### 1. Architecture
-<!-- system architecture  -->
+![Architecture Diagram](C:\Users\A.manasa\Desktop\Airlines Reservation System\Screenshots\Architecture.jpg)
 
 ### 2. Home Page
-![Home Page](screenshots/01-homepage.png)
+![Home Page](C:\Users\A.manasa\Desktop\Airlines Reservation System\Screenshots\Home_Page.jpeg)
 
 ### 3. Flight Search
-![Flight Search](screenshots/02-flight-search.png)
+![Flight Search](C:\Users\A.manasa\Desktop\Airlines Reservation System\Screenshots\Flight_Search.jpeg)
 
 ### 4. Payment
 ![Payment Details](screenshots/03-payment-details.png)
