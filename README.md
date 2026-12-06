@@ -225,7 +225,7 @@ Update database username, password, and other environment-specific settings befo
 6\. ## Application Screenshots
 
 ### 1. Architecture
-![Architecture Diagram](C:\Users\A.manasa\Desktop\Airlines Reservation System\Screenshots\Architecture.jpg)
+![Architecture Diagram](Screenshots\Architecture.jpg)
 
 ### 2. Home Page
 ![Home Page](C:\Users\A.manasa\Desktop\Airlines Reservation System\Screenshots\Home_Page.jpeg)
@@ -235,8 +235,6 @@ Update database username, password, and other environment-specific settings befo
 
 ### 4. Payment
 ![Payment Details](screenshots/03-payment-details.png)
-
-![Payment Contact Details](screenshots/04-payment-contact-details.png)
 
 ### 5. Razorpay Payment Gateway
 ![Razorpay Demo Payment Page](screenshots/05-payment-gateway-demo.png)
