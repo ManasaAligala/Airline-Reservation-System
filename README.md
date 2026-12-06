@@ -225,7 +225,7 @@ Update database username, password, and other environment-specific settings befo
 6\. ## Application Screenshots
 
 ### 1. Architecture
-![Architecture Diagram](Screenshots\Architecture.jpg)
+![Architecture Diagram](https://github.com/ManasaAligala/Airline-Reservation-System/blob/main/Screenshots/Architecture.jpg)
 
 ### 2. Home Page
 ![Home Page](C:\Users\A.manasa\Desktop\Airlines Reservation System\Screenshots\Home_Page.jpeg)
