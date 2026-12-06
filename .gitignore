@@ -25,4 +25,4 @@ application-local.properties
 .env
 .env.*
 !.env.example
-application-local.properties
+application-local.propertiesapplication.properties
