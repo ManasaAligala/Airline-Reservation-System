@@ -228,7 +228,7 @@ Update database username, password, and other environment-specific settings befo
 ![Architecture Diagram](https://github.com/ManasaAligala/Airline-Reservation-System/blob/main/Screenshots/Architecture.jpg)
 
 ### 2. Home Page
-![Home Page](C:\Users\A.manasa\Desktop\Airlines Reservation System\Screenshots\Home_Page.jpeg)
+![Home Page](https://github.com/ManasaAligala/Airline-Reservation-System/blob/main/Screenshots/Home_Page.jpeg)
 
 ### 3. Flight Search
 ![Flight Search](C:\Users\A.manasa\Desktop\Airlines Reservation System\Screenshots\Flight_Search.jpeg)
