@@ -72,13 +72,11 @@ Backend
 
 \- Bean Validation
 
+&#x20;
 
-
-&#x20;Database
+Database
 
 \- MySQL
-
-
 
 Tools
 
@@ -91,13 +89,10 @@ Tools
 \- Docker (development and containerization)
 
 
-
 🏗️ Project Architecture
 
 The project contains three major applications:
 Airline-Reservation-System/
-
-
 
 ├── airline-frontend/
 
@@ -126,61 +121,6 @@ Airline-Reservation-System/
 └── README.md
 
 
-
-Application Flow
-
-&#x20;         USER
-
-&#x20;           |
-
-&#x20;           v
-
-&#x20;     React Frontend
-
-&#x20;           |
-
-&#x20;           v
-
-&#x20;     REST API Requests
-
-&#x20;           |
-
-&#x20;           v
-
-&#x20;    Spring Boot Backend
-
-&#x20;           |
-
-&#x20;           v
-
-&#x20;    Spring Security + JWT
-
-&#x20;           |
-
-&#x20;           v
-
-&#x20;      Controllers
-
-&#x20;           |
-
-&#x20;           v
-
-&#x20;       Services
-
-&#x20;           |
-
-&#x20;           v
-
-&#x20;      Repositories
-
-&#x20;           |
-
-&#x20;           v
-
-&#x20;      MySQL Database
-
-
-
 The flight schedule server provides flight search and schedule information to the main application.
 
 🔐 Authentication and Security
@@ -196,7 +136,6 @@ The flight schedule server provides flight search and schedule information to th
 \- Protected endpoints.
 
 \- Input validation and centralized exception handling.
-
 
 
 &#x20;🗄️ Database
@@ -228,7 +167,7 @@ Install the following software:
 
 &#x20;
 
-1. Clone the Repository
+1\. Clone the Repository
 
 git clone https://github.com/ManasaAligala/Airline-Reservation-System.git
 
@@ -253,9 +192,7 @@ Main backend runs on: http://localhost:8080
 
 cd flight-schedule-server
 
-Run:
-
-mvnw.cmd spring-boot:run
+Run: mvnw.cmd spring-boot:run
 
 Flight schedule server runs on: http://localhost:8081
 
