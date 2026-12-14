@@ -1,0 +1,34 @@
+# Stage 1: Build the Spring Boot application
+# Maven and Java 25 are required to compile the backend
+FROM maven:3.9-eclipse-temurin-25 AS build
+
+# Set the working directory
+WORKDIR /app
+
+# Copy Maven configuration
+COPY pom.xml .
+
+# Download project dependencies
+RUN mvn dependency:go-offline
+
+# Copy backend source code
+COPY src ./src
+
+# Compile the application and create the JAR
+RUN mvn clean package -DskipTests
+
+# Stage 2: Run the Spring Boot application
+# Only Java runtime is needed to run the JAR
+FROM eclipse-temurin:25-jre
+
+# Set working directory
+WORKDIR /app
+
+# Copy the generated JAR from Stage 1
+COPY --from=build /app/target/*.jar app.jar
+
+# Document backend port
+EXPOSE 8080
+
+# Start the Spring Boot application
+ENTRYPOINT ["java", "-jar", "app.jar"]

@@ -1,0 +1,22 @@
+# Create the .dockerignore file
+@'
+# Ignore installed Node.js dependencies
+node_modules
+
+# Ignore previously generated production build
+dist
+
+# Ignore Git repository files
+.git
+.gitignore
+
+# Ignore environment files
+.env
+.env.*
+
+# Ignore npm debug logs
+npm-debug.log
+'@ | Set-Content -Encoding utf8 .dockerignore
+
+# Verify the file contents
+Get-Content .dockerignore

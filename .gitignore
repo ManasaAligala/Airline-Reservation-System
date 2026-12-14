@@ -25,4 +25,11 @@ application-local.properties
 .env
 .env.*
 !.env.example
-application-local.propertiesapplication.properties
+application-local.properties
+application.properties
+
+# Ignore Docker environment variables and secrets
+.env
+docker-setup/.env
+
+

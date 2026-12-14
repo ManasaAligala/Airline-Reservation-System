@@ -40,11 +40,10 @@ public class PaymentController {
     }
 
     // Get payment by database ID
-    @GetMapping("/{id}")
+    @GetMapping("/{id:\\d+}")
     public Payment getPaymentById(@PathVariable Long id) {
-        return paymentService.getPaymentById(id);
+    return paymentService.getPaymentById(id);
     }
-
     // Get payment by internal payment ID
     @GetMapping("/payment-id/{paymentId}")
     public Payment getPaymentByPaymentId(

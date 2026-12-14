@@ -3,6 +3,7 @@ package airline_reservation_system.client;
 
 import airline_reservation_system.dto.FlightSearchResponse;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -14,13 +15,14 @@ public class FlightScheduleClient {
 
     private final RestClient restClient;
 
-    public FlightScheduleClient() {
+    public FlightScheduleClient(
+            @Value("${flight.schedule.url}") String scheduleUrl) {
+
         this.restClient = RestClient.builder()
-                .baseUrl("http://localhost:8081")
+                .baseUrl(scheduleUrl)
                 .build();
     }
 
-    // Search flights from Schedule Server
     public List<FlightSearchResponse> searchFlights(
             String sourceCity,
             String destinationCity,
@@ -46,7 +48,6 @@ public class FlightScheduleClient {
         return flights;
     }
 
-    // Retrieve one selected flight by Schedule Server ID
     public FlightSearchResponse getFlightById(Long scheduleFlightId) {
 
         return restClient.get()

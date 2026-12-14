@@ -6,7 +6,6 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-
 import Dashboard from "./pages/Dashboard";
 import FlightSearch from "./pages/FlightSearch";
 import FlightDetails from "./pages/FlightDetails";
@@ -15,7 +14,6 @@ import PassengerDetails from "./pages/PassengerDetails";
 import MyBookings from "./pages/MyBookings";
 import Ticket from "./pages/Ticket";
 import Profile from "./pages/Profile";
-
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminUsers from "./pages/AdminUsers";
 import AdminBookings from "./pages/AdminBookings";
@@ -31,7 +29,7 @@ import PaymentMethod from "./pages/PaymentMethod";
 import PaymentProcessing from "./pages/PaymentProcessing";
 import PaymentSuccess from "./pages/PaymentSuccess";
 import PaymentFailure from "./pages/PaymentFailure";
-import Bookings from "./pages/MyBookings";
+
 
 
 function App() {

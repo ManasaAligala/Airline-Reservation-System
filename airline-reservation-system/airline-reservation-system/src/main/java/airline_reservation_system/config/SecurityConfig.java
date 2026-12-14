@@ -92,7 +92,27 @@ public class SecurityConfig {
                     HttpMethod.GET,
                     "/api/airports/**"
                 ).hasAnyRole("ADMIN", "CUSTOMER")
+                // ADMIN-only aircraft management
+.requestMatchers(
+    HttpMethod.POST,
+    "/api/aircraft/**"
+).hasRole("ADMIN")
 
+.requestMatchers(
+    HttpMethod.PUT,
+    "/api/aircraft/**"
+).hasRole("ADMIN")
+
+.requestMatchers(
+    HttpMethod.DELETE,
+    "/api/aircraft/**"
+).hasRole("ADMIN")
+
+// Aircraft viewing permissions
+.requestMatchers(
+    HttpMethod.GET,
+    "/api/aircraft/**"
+).hasAnyRole("ADMIN", "CUSTOMER")
                 .anyRequest().permitAll()
             )
 

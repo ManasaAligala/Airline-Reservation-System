@@ -1,0 +1,46 @@
+
+# Create Dockerfile for Flight Schedule Server
+# ==========================================
+# STAGE 1: BUILD THE SPRING BOOT APPLICATION
+# ==========================================
+
+# Use Maven with Java 25 JDK
+FROM maven:3.9-eclipse-temurin-25 AS build
+
+# Set working directory inside the container
+WORKDIR /app
+
+# Copy Maven configuration
+COPY pom.xml .
+
+# Download project dependencies
+RUN mvn dependency:go-offline
+
+# Copy Java source code and resources
+COPY src ./src
+
+# Compile and package the Spring Boot application
+RUN mvn clean package -DskipTests
+
+
+# ==========================================
+# STAGE 2: RUN THE APPLICATION
+# ==========================================
+
+# Use Java 25 JRE to run the generated JAR
+FROM eclipse-temurin:25-jre
+
+# Set working directory
+WORKDIR /app
+
+# Copy generated JAR from Stage 1
+COPY --from=build /app/target/*.jar app.jar
+
+# Document the application port
+EXPOSE 8081
+
+# Start the Flight Schedule Server
+ENTRYPOINT ["java", "-jar", "app.jar"]
+
+# Display the created Dockerfile
+

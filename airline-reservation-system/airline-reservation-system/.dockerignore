@@ -1,0 +1,27 @@
+
+# Create the backend .dockerignore file
+@'
+# Ignore Maven generated build files
+target/
+
+# Ignore Git repository files
+.git
+.gitignore
+
+# Ignore environment files and secrets
+.env
+.env.*
+
+# Ignore IDE configuration
+.idea/
+.vscode/
+
+# Ignore application log files
+*.log
+
+# Ignore temporary files
+*.tmp
+'@ | Set-Content -Encoding utf8 .dockerignore
+
+# Display the created file
+Get-Content .dockerignore
